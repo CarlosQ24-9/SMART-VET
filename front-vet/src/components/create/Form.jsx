@@ -77,6 +77,7 @@ export const Form = () => {
             }, 2000)
         }
     }
+
     return (
 
         <form onSubmit={handleSubmit(registerPatient)}>
