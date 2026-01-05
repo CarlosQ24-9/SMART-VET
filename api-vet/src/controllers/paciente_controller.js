@@ -4,6 +4,8 @@ import Paciente from "../models/Paciente.js"
 import mongoose from "mongoose"
 import { v2 as cloudinary } from "cloudinary"
 import fs from 'fs-extra'
+import { crearTokenJWT } from "../middlewares/JWT.js"
+
 
 const registrarPaciente = async(req,res)=>{
 
@@ -21,6 +23,7 @@ const registrarPaciente = async(req,res)=>{
         const nuevoPaciente = new Paciente({
             ...req.body,
             passwordPropietario: await Paciente.prototype.encryptPassword("VET"+password),
+            
             veterinario: req.veterinarioHeader._id
         })
 
@@ -37,6 +40,7 @@ const registrarPaciente = async(req,res)=>{
 
         await nuevoPaciente.save()
         await sendMailToOwner(emailPropietario,"VET"+password)
+        
         res.status(201).json({ msg: "Registro exitoso de la mascota y correo enviado al propietario" })
 
     } catch (error) {
@@ -109,8 +113,41 @@ const actualizarPaciente = async(req,res)=>{
     res.status(200).json({msg:"Actualización exitosa del paciente"})
 }
 
+const loginPropietario = async(req,res)=>{
 
+    try {
+        const {email:emailPropietario,password:passwordPropietario} = req.body
+        if (Object.values(req.body).includes("")) return res.status(404).json({msg:"Debes llenar todos los campos"})
+        const propietarioBDD = await Paciente.findOne({emailPropietario})
+        if(!propietarioBDD) return res.status(404).json({msg:"El propietario no se encuentra registrado"})
+        const verificarPassword = await propietarioBDD.matchPassword(passwordPropietario)
+        if(!verificarPassword) return res.status(404).json({msg:"El password no es el correcto"})
+        const token = crearTokenJWT(propietarioBDD._id,propietarioBDD.rol)
+        const {_id,rol} = propietarioBDD
+        res.status(200).json({
+            token,
+            rol,
+            _id
+        })
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ msg: `❌ Error en el servidor - ${error}` })
+    }
+}
 
+const perfilPropietario = async(req,res)=>{
+
+    try {
+        const {id} = req.params
+        if( !mongoose.Types.ObjectId.isValid(id) ) return res.status(404).json({msg:`No existe el veterinario ${id}`});
+        const paciente = await Paciente.findById(id).select("-createdAt -updatedAt -__v").populate('veterinario','_id nombre apellido')
+        res.status(200).json(paciente)
+        
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ msg: `❌ Error en el servidor - ${error}` })
+    }
+}
 
 
 
@@ -119,5 +156,8 @@ export{
     listarPacientes,
     detallePaciente,
     eliminarPaciente,
-    actualizarPaciente
+    actualizarPaciente,
+    loginPropietario,
+    perfilPropietario
+
 }

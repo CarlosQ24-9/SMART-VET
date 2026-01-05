@@ -28,6 +28,13 @@ const verificarTokenJWT = async (req, res, next) => {
             req.veterinarioHeader = veterinarioBDD
             next()
         }
+
+        else{
+            const pacienteBDD = await Paciente.findById(id).lean().select("-password")
+            if (!pacienteBDD) return res.status(401).json({ msg: "Usuario no encontrado" })
+            req.pacienteHeader = pacienteBDD
+            next()
+        }
     } catch (error) {
         console.log(error)
         return res.status(401).json({ msg: `Token inválido o expirado - ${error}` })
