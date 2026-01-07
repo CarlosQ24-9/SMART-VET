@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken"
 import Veterinario from "../models/Veterinario.js"
+import Paciente from "../models/Paciente.js"
 
 
 /**
@@ -33,6 +34,8 @@ const verificarTokenJWT = async (req, res, next) => {
             const pacienteBDD = await Paciente.findById(id).lean().select("-password")
             if (!pacienteBDD) return res.status(401).json({ msg: "Usuario no encontrado" })
             req.pacienteHeader = pacienteBDD
+        console.log(req.pacienteHeader);
+        
             next()
         }
     } catch (error) {

@@ -1,39 +1,45 @@
-
+import { useEffect } from 'react'
 import CardPassword from '../components/profile/CardPassword'
 import { CardProfile } from '../components/profile/CardProfile'
+import { CardProfileOwner } from '../components/profile/CardProfileOwner'
 import FormProfile from '../components/profile/FormProfile'
-
+import storeProfile from '../context/storeProfile'
 
 const Profile = () => {
-    return (
-        <>       
-            <div>
-                <h1 className='font-black text-4xl text-gray-500'>Perfil</h1>
-                <hr className='x'/>
-                <p className='mb-8'>Este módulo te permite gestionar el perfil del usuario</p>
-            </div>
+  const { user, profile } = storeProfile()
 
+  // Cargar perfil si aún no está en estado
+  useEffect(() => {
+    if (!user) {
+      profile()
+    }
+  }, [user, profile])
 
-            <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap'>
+  const isPatient = user?.rol === 'paciente' || user?.rol === 'propietario'
 
-                {/* Fomrulario perfil */}
-                <div className='w-full md:w-1/2'>
-                    <FormProfile/>
-                </div>
+  return (
+    <>
+      <div>
+        <h1 className="font-black text-4xl text-gray-500">Perfil</h1>
+        <hr className="x" />
+        <p className="mb-8">Este modulo te permite gestionar el perfil del usuario</p>
+      </div>
 
-
-                {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
-                <div className='w-full md:w-1/2'>
-                    <CardProfile/>
-                    
-                    <CardPassword/>
-                </div>
-
-
-            </div>
-        </>
-
-    )
+      {isPatient ? (
+        <CardProfileOwner />
+      ) : (
+        <div className="flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap">
+          <div className="w-full md:w-1/2">
+            <FormProfile />
+          </div>
+          <div className="w-full md:w-1/2">
+            <CardProfile />
+            <CardPassword />
+          </div>
+        </div>
+      )}
+    </>
+  )
 }
 
 export default Profile

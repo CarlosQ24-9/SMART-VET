@@ -135,17 +135,30 @@ const loginPropietario = async(req,res)=>{
     }
 }
 
-const perfilPropietario = async(req,res)=>{
-
+const perfilPropietario = (req, res) => {
     try {
-        const {id} = req.params
-        if( !mongoose.Types.ObjectId.isValid(id) ) return res.status(404).json({msg:`No existe el veterinario ${id}`});
-        const paciente = await Paciente.findById(id).select("-createdAt -updatedAt -__v").populate('veterinario','_id nombre apellido')
-        res.status(200).json(paciente)
-        
+        // Paso 1
+        // Paso 2
+        // Paso 3
+        const {
+            _id,rol,nombrePropietario,cedulaPropietario,emailPropietario,celularPropietario,nombreMascota} = req.
+            pacienteHeader
+
+        // Paso 4
+        res.status(200).json({
+            _id,
+            rol,
+            nombrePropietario,
+            cedulaPropietario,
+            emailPropietario,
+            celularPropietario,
+            nombreMascota,
+        })
+
     } catch (error) {
-        console.error(error)
-        res.status(500).json({ msg: `❌ Error en el servidor - ${error}` })
+        res.status(500).json({
+            msg: `❌ Error en el servidor - ${error}`
+        })
     }
 }
 
